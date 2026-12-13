@@ -1,0 +1,6 @@
+# Caché del editor de Godot
+.godot/
+
+# Salidas de exportación y compilación
+export/
+build/

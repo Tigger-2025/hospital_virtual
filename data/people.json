@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "people": [
+    {"id": "p01", "name": "Valeria Montes", "role": "medico"},
+    {"id": "p02", "name": "Rodrigo Salcedo", "role": "medico"},
+    {"id": "p03", "name": "Irene Cabrera", "role": "medico"},
+    {"id": "p04", "name": "Marisol Treviño", "role": "enfermeria"},
+    {"id": "p05", "name": "Héctor Villalpando", "role": "enfermeria"},
+    {"id": "p06", "name": "Daniela Ocampo", "role": "enfermeria"},
+    {"id": "p07", "name": "Tomás Arriaga", "role": "enfermeria"},
+    {"id": "p08", "name": "Ernesto Lozano", "role": "paciente"},
+    {"id": "p09", "name": "Paulina Bermúdez", "role": "paciente"},
+    {"id": "p10", "name": "Gonzalo Iturbe", "role": "paciente"},
+    {"id": "p11", "name": "Rebeca Santillán", "role": "paciente"},
+    {"id": "p12", "name": "Fabián Quiroga", "role": "paciente"},
+    {"id": "p13", "name": "Lucero Andrade", "role": "paciente"},
+    {"id": "p14", "name": "Arturo Peñaloza", "role": "intendencia"},
+    {"id": "p15", "name": "Norma Elizondo", "role": "intendencia"}
+  ]
+}

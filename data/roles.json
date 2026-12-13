@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "roles": [
+    {"id": "medico", "name": "Médico", "color": "#2E7DD1", "speed": 0.2},
+    {"id": "enfermeria", "name": "Enfermería", "color": "#2FA66A", "speed": 0.25},
+    {"id": "paciente", "name": "Paciente", "color": "#E0A030", "speed": 0.1},
+    {"id": "intendencia", "name": "Intendencia", "color": "#8E5BC0", "speed": 0.15}
+  ]
+}

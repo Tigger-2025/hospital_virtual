@@ -1,0 +1,13 @@
+; Configuración del proyecto Godot 4 de Hospital Virtual.
+; Se puede editar desde el editor (Proyecto > Configuración del proyecto).
+
+config_version=5
+
+[application]
+
+config/name="Hospital Virtual"
+config/description="Simulación 2D de un piso de hospital con personas ficticias."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="HospitalVirtual"
