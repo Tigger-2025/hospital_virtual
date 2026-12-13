@@ -69,6 +69,12 @@ func cambiar_velocidad(nueva: int) -> void:
 	velocidad = nueva
 
 
+## Parte (0 a 1) ya transcurrida del siguiente tick; la vista la usa para
+## interpolar. En pausa se queda fija.
+func fraccion_tick() -> float:
+	return clampf(float(_acumulado_usec) / _USEC_POR_TICK, 0.0, 1.0)
+
+
 ## Fija el reloj en un tick dado (por ejemplo, al cargar una partida).
 func reiniciar(nuevo_tick: int = 0) -> void:
 	tick_actual = nuevo_tick
