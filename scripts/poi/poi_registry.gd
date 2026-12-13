@@ -51,6 +51,16 @@ func liberar(id: String) -> void:
 	_ocupantes.erase(id)
 
 
+## Deja libres todos los POIs (por ejemplo, antes de cargar una partida).
+func liberar_todos() -> void:
+	_ocupantes.clear()
+
+
+## Copia de las reservas: id del POI -> id del agente.
+func ocupacion() -> Dictionary:
+	return _ocupantes.duplicate()
+
+
 ## Id del agente que tiene reservado el POI, o "" si está libre.
 func ocupante(id: String) -> String:
 	return _ocupantes.get(id, "")

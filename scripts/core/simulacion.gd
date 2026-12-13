@@ -14,6 +14,12 @@ func _ready() -> void:
 		return
 	mundo = SimWorld.new(DataLoader.mapa, DataLoader.roles, DataLoader.personas)
 	SimClock.tick.connect(_al_tick)
+	SaveManager.mundo = mundo
+
+
+func _exit_tree() -> void:
+	if mundo != null and SaveManager.mundo == mundo:
+		SaveManager.mundo = null
 
 
 func _al_tick(_n: int) -> void:
