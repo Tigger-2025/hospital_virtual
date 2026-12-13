@@ -8,11 +8,11 @@ Simulación 2D de un piso de hospital en la que personas ficticias caminan entre
 ## Requisitos
 
 - **Sistema:** Windows 10 u 11. El soporte es solo para Windows por ahora.
-- **Godot 4.3** o una versión estable posterior (el proyecto está configurado para la 4.3).
+- **Godot 4.8 (stable)**. El proyecto está fijado en esta versión: versiones anteriores no lo abren bien (por ejemplo, no entienden los archivos `.gd.uid`).
 
 ## Abrir el proyecto en Godot
 
-1. Abre Godot 4.3 o superior.
+1. Abre Godot 4.8.
 2. Pulsa **Importar** y selecciona el archivo `project.godot` de esta carpeta.
 3. Pulsa **Importar y editar** y luego el botón de ejecutar (▶) o **F5** del editor.
 
@@ -28,9 +28,35 @@ Notas:
 3. Ejecútalo y sigue los pasos del asistente.
 4. Abre **Hospital Virtual** desde el menú Inicio.
 
+### Avisos de Windows: el instalador no está firmado
+
+La firma de código está fuera del alcance del proyecto, así que Windows puede desconfiar del instalador:
+
+- **SmartScreen** puede mostrar «Windows protegió su PC». Si descargaste el archivo de la sección Releases de este repositorio, pulsa **Más información** y luego **Ejecutar de todas formas**.
+- El **Control inteligente de aplicaciones** (Windows 11), cuando está activado, bloquea programas sin firma y no permite hacer una excepción para uno solo. En una PC así el instalador no se puede usar; como alternativa, abre el proyecto desde Godot.
+
+**Estado de las pruebas (versión 0.1.0):** la exportación y la compilación del instalador se probaron, y la aplicación exportada abre con doble clic. El instalador se ejecutó en la PC de desarrollo: dejó `HospitalVirtual.exe`, `HospitalVirtual.pck`, `data\*.json`, `unins000.exe` y el acceso del menú Inicio en `%LOCALAPPDATA%\Programs\HospitalVirtual`, y la aplicación instalada arrancó con ventana (renderizador Vulkan) y leyó los JSON de esa carpeta, sin errores en `%APPDATA%\HospitalVirtual\logs\`. **Limitación conocida:** la desinstalación con `unins000.exe` no se ha probado, porque la PC de desarrollo tiene activado el Control inteligente de aplicaciones, que bloquea programas sin firma.
+
 Si la sección de Releases está vacía, todavía no hay una versión publicada: úsalo desde el editor de Godot como se explica arriba.
 
 Los archivos de `data/` se buscan primero junto al `.exe`, en una carpeta `data`. Si no existe, el programa usa los que vienen dentro. Así puedes cambiar los datos sin recompilar.
+
+## Compilar el instalador
+
+Necesitas:
+
+- Godot 4.8 con las **plantillas de exportación 4.8.stable**, exactamente de la misma versión que el editor. Se instalan en **Editor > Administrar plantillas de exportación**.
+- [Inno Setup 6.3](https://jrsoftware.org/isdl.php) o superior.
+
+Desde la carpeta del proyecto:
+
+```
+powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 0.1.0
+```
+
+El instalador queda en `build\instalador\`. Se instala solo para el usuario actual (sin permisos de administrador) en `%LOCALAPPDATA%\Programs\HospitalVirtual`, con accesos en el menú Inicio y el escritorio. Si el script no encuentra Godot o Inno Setup, indica sus rutas con `-Godot` e `-Iscc`.
+
+Al reinstalar o actualizar se reemplazan los JSON de la carpeta `data` instalada, y al desinstalar se borran: respalda antes tus cambios. Las partidas guardadas se conservan.
 
 ## Controles
 
@@ -89,6 +115,7 @@ Después de cambiar la lista de personas o los POIs, las partidas guardadas ante
 ```
 data/            JSON editables: mapa, roles y personas
 docs/            Documentación del formato de los JSON
+installer/       Script de compilación e instalador de Inno Setup
 scripts/         Código GDScript, organizado por capa
 tests/           Pruebas por consola de cada módulo
 main.tscn        Escena principal
@@ -97,7 +124,7 @@ project.godot    Configuración del proyecto Godot
 
 ## Pruebas
 
-Cada prueba se ejecuta por consola, sin abrir la ventana, con el ejecutable de Godot 4.3 o superior (en los ejemplos se llama `godot_console`):
+Cada prueba se ejecuta por consola, sin abrir la ventana, con el ejecutable de Godot 4.8 (en los ejemplos se llama `godot_console`):
 
 ```
 godot_console --headless --path . --script res://tests/test_save_manager.gd
