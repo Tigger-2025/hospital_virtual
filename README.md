@@ -56,6 +56,17 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 0.1.0
 
 El instalador queda en `build\instalador\`. Se instala solo para el usuario actual (sin permisos de administrador) en `%LOCALAPPDATA%\Programs\HospitalVirtual`, con accesos en el menú Inicio y el escritorio. Si el script no encuentra Godot o Inno Setup, indica sus rutas con `-Godot` e `-Iscc`.
 
+### Publicación automática en GitHub Releases
+
+El flujo `.github/workflows/release.yml` compila el instalador en GitHub Actions y lo adjunta a un Release al subir una etiqueta `v*`. La etiqueta define la versión:
+
+```
+git tag v0.1.0-rc1
+git push origin v0.1.0-rc1
+```
+
+El Release tendrá el archivo `HospitalVirtual_Setup_0.1.0-rc1.exe`. Las etiquetas con sufijo (como `-rc1`) se publican como versión preliminar. El commit etiquetado debe incluir el flujo, y la rama debe estar subida al repositorio de GitHub.
+
 Al reinstalar o actualizar se reemplazan los JSON de la carpeta `data` instalada, y al desinstalar se borran: respalda antes tus cambios. Las partidas guardadas se conservan.
 
 ## Controles

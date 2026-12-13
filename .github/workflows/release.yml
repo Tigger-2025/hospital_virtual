@@ -1,0 +1,104 @@
+# Compila el instalador de Windows y lo publica en GitHub Releases
+# al subir una etiqueta v* (por ejemplo, v0.1.0 o v0.1.0-rc1).
+name: Publicar instalador
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  # Debe coincidir con la versión de Godot del proyecto (ver README).
+  GODOT_VERSION: "4.8"
+  INNO_SETUP_VERSION: "6.4.3"
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Obtener la versión de la etiqueta
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
+            throw "Etiqueta no válida: $env:GITHUB_REF_NAME. Usa el formato v1.2.3 o v1.2.3-rc1."
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Descargar Godot y sus plantillas de exportación
+        run: |
+          $ErrorActionPreference = "Stop"
+          $base = "https://github.com/godotengine/godot/releases/download/$env:GODOT_VERSION-stable"
+          $editor = "Godot_v$env:GODOT_VERSION-stable_win64.exe.zip"
+          $plantillas = "Godot_v$env:GODOT_VERSION-stable_export_templates.tpz"
+          $descargas = Join-Path $env:RUNNER_TEMP "descargas"
+          New-Item -ItemType Directory -Force -Path $descargas | Out-Null
+
+          foreach ($archivo in @($editor, $plantillas, "SHA512-SUMS.txt")) {
+            curl.exe --fail --location --retry 3 --output "$descargas\$archivo" "$base/$archivo"
+            if ($LASTEXITCODE -ne 0) { throw "No se pudo descargar $archivo." }
+          }
+
+          # Se comprueba que las descargas estén completas y sin cambios.
+          foreach ($archivo in @($editor, $plantillas)) {
+            $linea = Select-String -Path "$descargas\SHA512-SUMS.txt" -Pattern "  $([regex]::Escape($archivo))$"
+            if (-not $linea) { throw "No hay suma SHA-512 para $archivo." }
+            $esperada = ($linea.Line -split '\s+')[0]
+            $real = (Get-FileHash "$descargas\$archivo" -Algorithm SHA512).Hash
+            if ($real -ne $esperada) { throw "La suma SHA-512 de $archivo no coincide." }
+          }
+
+          $carpetaGodot = Join-Path $env:RUNNER_TEMP "godot"
+          7z x "$descargas\$editor" "-o$carpetaGodot" -y
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo descomprimir Godot." }
+
+          # Solo se extrae lo necesario para exportar a Windows de 64 bits.
+          $destino = Join-Path $env:APPDATA "Godot\export_templates\$env:GODOT_VERSION.stable"
+          7z e "$descargas\$plantillas" "-o$destino" "templates/version.txt" "templates/windows_*x86_64*" -y
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$destino\windows_release_x86_64.exe")) {
+            throw "No se pudieron instalar las plantillas de exportación."
+          }
+
+          "GODOT_BIN=$carpetaGodot\Godot_v$env:GODOT_VERSION-stable_win64_console.exe" >> $env:GITHUB_ENV
+
+      - name: Instalar Inno Setup
+        run: |
+          choco install innosetup --version=$env:INNO_SETUP_VERSION --allow-downgrade --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo instalar Inno Setup." }
+
+      - name: Importar el proyecto
+        run: |
+          # En una copia recién descargada no existe la caché .godot.
+          & $env:GODOT_BIN --headless --path . --import | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "Falló la importación del proyecto." }
+
+      - name: Compilar el instalador
+        run: ./installer/build.ps1 -Version $env:VERSION
+
+      - name: Publicar en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $instalador = "build\instalador\HospitalVirtual_Setup_$env:VERSION.exe"
+          $etiqueta = $env:GITHUB_REF_NAME
+
+          # Si el Release ya existe (se repitió el flujo), solo se reemplaza el instalador.
+          gh release view $etiqueta *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $etiqueta $instalador --clobber
+          } else {
+            $opciones = @("--title", "Hospital Virtual $env:VERSION", "--generate-notes", "--verify-tag")
+            if ($env:VERSION.Contains("-")) { $opciones += "--prerelease" }
+            gh release create $etiqueta $instalador @opciones
+          }
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo publicar el Release." }

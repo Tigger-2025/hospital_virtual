@@ -28,7 +28,7 @@ $salida = Join-Path $raiz "build"
 $carpetaExport = Join-Path $salida "export"
 $exe = Join-Path $carpetaExport "HospitalVirtual.exe"
 $pck = Join-Path $carpetaExport "HospitalVirtual.pck"
-$instalador = Join-Path $salida "instalador\HospitalVirtual-Setup-$Version.exe"
+$instalador = Join-Path $salida "instalador\HospitalVirtual_Setup_$Version.exe"
 
 $Godot = Buscar-Programa $Godot @("godot_console", "godot") `
     "No se encontró Godot. Indica su ruta con -Godot o la variable GODOT_BIN."
