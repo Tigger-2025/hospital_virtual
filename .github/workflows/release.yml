@@ -13,7 +13,7 @@ permissions:
 env:
   # Debe coincidir con la versión de Godot del proyecto (ver README).
   GODOT_VERSION: "4.8"
-  INNO_SETUP_VERSION: "6.4.3"
+  INNO_SETUP_VERSION: "6.7.1"  # debe existir en Chocolatey (6.4.3 no existe)
 
 jobs:
   instalador:
@@ -25,7 +25,7 @@ jobs:
 
     steps:
       - name: Descargar el repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Obtener la versión de la etiqueta
         run: |
