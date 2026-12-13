@@ -14,4 +14,5 @@ config/custom_user_dir_name="HospitalVirtual"
 
 [autoload]
 
+DataLoader="*res://scripts/data/data_loader.gd"
 SimClock="*res://scripts/core/sim_clock.gd"

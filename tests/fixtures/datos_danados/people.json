@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "people": [
+    {"id": "p01", "name": "Persona Ficticia Uno", "role": "medico"}
+    {"id": "p02", "name": "Persona Ficticia Dos", "role": "paciente"}
+  ]
+}
