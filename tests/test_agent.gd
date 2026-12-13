@@ -92,12 +92,19 @@ func probar_escena(reloj: Node) -> void:
 	var escena: Node = load("res://main.tscn").instantiate()
 	root.add_child(escena)
 	await process_frame
-	var prueba: Node = escena.get_node("AgentePrueba")
-	var agente: Agent = prueba.agente
-	var vista: Node2D = prueba.vista
-	revisar(agente != null and vista != null, "la escena no creó el agente de prueba")
-	if agente == null or vista == null:
-		return
+	# Se toma una persona de la escena y se desconecta la simulación, para que
+	# camine sin detenerse por una ruta conocida.
+	var simulacion: Node = escena.get_node("Simulacion")
+	reloj.tick.disconnect(simulacion._al_tick)
+	var mundo: RefCounted = simulacion.mundo
+	var agente: Agent = mundo.agentes[0]
+	var vista: Node2D = escena.get_node("Personas").get_child(0)
+	revisar(vista.agente == agente, "la vista no es de la primera persona")
+	var ruta := Pathfinder.new(mundo.grid).buscar_ruta(agente.celda, Vector2i(36, 21))
+	revisar(agente.asignar_ruta(ruta), "no hay ruta para la prueba de escena")
+	agente.ida_y_vuelta = true
+	reloj.tick.connect(func(_n: int) -> void: agente.avanzar_tick())
+	vista.actualizar(0.0)
 
 	# A 60 FPS durante 1 s: la vista avanza en pasos pequeños y parejos.
 	reloj.reiniciar()

@@ -4,12 +4,20 @@
 ## Uso: asignar_ruta(ruta) y luego avanzar_tick() una vez por tick.
 extends RefCounted
 
+## Estados del ciclo de una persona; los cambia agent_brain.gd.
+enum Estado { INACTIVO, BUSCAR_POI, CAMINAR, TRABAJAR, LIBERAR }
+
 ## Tolerancia para que la suma de decimales (10 x 0.1) complete la celda.
 const _EPSILON := 0.000001
 
 var id := ""
 var nombre := ""
 var rol := ""
+var estado := Estado.INACTIVO
+## Id del POI que tiene reservado, o "" si no tiene ninguno.
+var poi_id := ""
+## Ticks que faltan para terminar la espera (INACTIVO) o el trabajo (TRABAJAR).
+var ticks_restantes := 0
 ## Celda que ocupa; cambia hasta que termina de llegar a la siguiente.
 var celda := Vector2i.ZERO
 ## Celdas que recorre en cada tick (viene de "speed" en roles.json).
