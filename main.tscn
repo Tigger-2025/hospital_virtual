@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/view/map_view.gd" id="1_mapa"]
 [ext_resource type="Script" path="res://scripts/view/camera_controller.gd" id="2_camara"]
 [ext_resource type="Script" path="res://scripts/view/agente_prueba.gd" id="3_prueba"]
+[ext_resource type="Script" path="res://scripts/view/hud.gd" id="4_hud"]
 
 [node name="Main" type="Node2D"]
 
@@ -15,3 +16,6 @@ script = ExtResource("3_prueba")
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("vista_mapa")]
 script = ExtResource("2_camara")
 vista_mapa = NodePath("../MapView")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")

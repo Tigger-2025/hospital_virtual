@@ -16,3 +16,4 @@ config/custom_user_dir_name="HospitalVirtual"
 
 DataLoader="*res://scripts/data/data_loader.gd"
 SimClock="*res://scripts/core/sim_clock.gd"
+SaveManager="*res://scripts/persistence/save_manager.gd"
